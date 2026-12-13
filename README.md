@@ -2,6 +2,8 @@
 
 See and control a Creality K1's touchscreen from Fluidd.
 
+![The Printer screen section on the Fluidd dashboard of a K1C, next to the camera and temperature sections](docs/fluidd-printer-screen.png)
+
 - Adds a **Printer screen** section to the Fluidd dashboard
 - Starts in view only mode; a button enables control after a confirmation
 - Stays live while the printer's own screen is asleep
