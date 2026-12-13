@@ -1,5 +1,6 @@
 #!/bin/sh
 # Run this on the printer. ROOT installs into another folder for testing.
+# FORCE=1 skips the printer model check.
 
 ROOT=${ROOT:-}
 PYTHON=/usr/share/klippy-env/bin/python
@@ -12,6 +13,12 @@ fail() {
     echo "Not installed: $1"
     exit 1
 }
+
+# The K1 family and K2 SE are MIPS; the K2, K2 Pro and K2 Plus are ARM.
+case "$(uname -m)" in
+    mips*) ;;
+    *) [ "${FORCE:-}" = 1 ] || fail "this isn't a K1-family printer. The K2, K2 Pro and K2 Plus are not supported. Set FORCE=1 to try anyway" ;;
+esac
 
 "$PYTHON" -c "import PIL" 2>/dev/null || fail "Klipper's Python with Pillow is missing"
 [ -c /dev/fb0 ] || fail "no framebuffer at /dev/fb0"

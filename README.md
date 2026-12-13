@@ -42,7 +42,8 @@ complete. Then try a harmless button first: if the orientation is different,
 taps will land in the wrong place.
 
 The K2, K2 Pro and K2 Plus are not supported: they use a different processor,
-operating system and folders.
+operating system and folders. The installer stops on them unless you set
+`FORCE=1`, and even then its other hardware checks still apply.
 
 ## Install
 
