@@ -25,6 +25,25 @@ a VPN for remote access.
 Tested on a K1 and a K1C with firmware 1.3.5.22 and Fluidd 1.38.2. The installer
 checks for the hardware it needs and stops if something is missing.
 
+## Other printers
+
+**This has not been tested on the K1 Max, K1 SE or K2 SE.** It will probably
+work, based on published hardware information:
+
+| Printer | What to expect |
+|---|---|
+| K1 Max | Same processor family, 480x800 screen and screen orientation as the K1 and K1C |
+| K1 SE | Documented with the same processor family and 480x800 screen |
+| K2 SE | Reported to run the K1 firmware, unlike the other K2 models, but its screen details are unknown. The least certain of the three |
+
+The installer doesn't check the screen's size or orientation. On these printers,
+stay in view only mode until you've checked that the picture is upright and
+complete. Then try a harmless button first: if the orientation is different,
+taps will land in the wrong place.
+
+The K2, K2 Pro and K2 Plus are not supported: they use a different processor,
+operating system and folders.
+
 ## Install
 
 Run these from your computer, in this folder:
