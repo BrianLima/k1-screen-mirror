@@ -8,7 +8,7 @@ See and control a Creality K1's touchscreen from Fluidd.
 - Starts in view only mode; a button enables control after a confirmation
 - Stays live while the printer's own screen is asleep
 - Also works as a full page at `http://<printer-ip>:4408/webcam2/`
-- Tapping the printer's own screen can turn the chamber light back on, if
+- Tapping the screen, here or on the printer, turns the chamber light back on if
   [k1-lights-off](https://github.com/BrianLima/k1-lights-off) is installed
 
 ## Security

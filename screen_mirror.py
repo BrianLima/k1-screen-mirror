@@ -334,7 +334,7 @@ class Screen:
 
 
 class LedWaker:
-    """Tell led_idle.cfg, if it is installed, about taps on the panel."""
+    """Tell led_idle.cfg, if it is installed, about taps on the screen."""
 
     def __init__(self):
         self.tapped = threading.Event()
@@ -433,6 +433,7 @@ class Touch:
                 if self.owner is not None:
                     return False
                 self._press(owner, u, v)
+                led.tapped.set()
             elif owner != self.owner:
                 return False
             elif kind == "move":
