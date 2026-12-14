@@ -10,7 +10,9 @@ import signal
 import struct
 import threading
 import time
+import urllib.request
 import zlib
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
@@ -25,6 +27,8 @@ TOUCH_TIMEOUT = 2.0
 FRESH = 10.0
 WAKE_INTERVAL = 3.0
 VIEWER_TIMEOUT = 10.0
+MOONRAKER = "http://127.0.0.1:7125"
+LED_INTERVAL = 5.0
 BACKLIGHT = "/sys/class/backlight/backlight_pwm0/bl_power"
 BACKLIGHT_ON, BACKLIGHT_OFF = "0", "4"
 WAKE_POINT = (0.104, 0.5)
@@ -329,6 +333,36 @@ class Screen:
             return self.result
 
 
+class LedWaker:
+    """Tell led_idle.cfg, if it is installed, about taps on the panel."""
+
+    def __init__(self):
+        self.tapped = threading.Event()
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def _call(self, path, data=None):
+        with urllib.request.urlopen(MOONRAKER + path, data, 10) as response:
+            return json.loads(response.read().decode())["result"]
+
+    def _notify(self):
+        if ("gcode_macro LED_IDLE_TOUCH"
+                not in self._call("/printer/objects/list")["objects"]):
+            return
+        status = self._call("/printer/objects/query?print_stats")["status"]
+        if status["print_stats"]["state"] not in ("printing", "paused"):
+            self._call("/printer/gcode/script?script=LED_IDLE_TOUCH", b"")
+
+    def _run(self):
+        while True:
+            self.tapped.wait()
+            self.tapped.clear()
+            try:
+                self._notify()
+            except (OSError, HTTPException, KeyError, ValueError):
+                pass
+            time.sleep(LED_INTERVAL)
+
+
 class Touch:
     def __init__(self, width, height, device="/dev/input/event0"):
         self.fd = os.open(device, os.O_RDWR | os.O_NONBLOCK)
@@ -440,6 +474,10 @@ class Touch:
                     data = os.read(self.fd, EVENT.size * 64)
                 except BlockingIOError:
                     continue
+                if self.owner is None and any(
+                        event[2:] == (EV_KEY, BTN_TOUCH, 1)
+                        for event in EVENT.iter_unpack(data)):
+                    led.tapped.set()
                 if not self.dark or self.owner is not None:
                     self.touched = False
                     continue
@@ -613,6 +651,7 @@ class Server(ThreadingMixIn, HTTPServer):
 if __name__ == "__main__":
     os.nice(19)
     screen = Screen()
+    led = LedWaker()
     touch = Touch(screen.width, screen.height)
     mirror = Mirror()
     signal.signal(signal.SIGTERM, stop)
