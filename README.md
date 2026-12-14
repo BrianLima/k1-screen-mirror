@@ -104,7 +104,14 @@ and are saved per browser and per printer.
 ssh root@<printer-ip> "sh /usr/data/k1-screen-mirror/uninstall.sh"
 ```
 
-This also removes the script tag from Fluidd.
+This stops the service and removes it, its startup script, its script tag in
+Fluidd, and the `/usr/data/k1-screen-mirror` folder. Nothing else on the printer
+was changed.
+
+Then reload Fluidd with Ctrl+F5. If you changed the settings, your browser keeps
+them until you clear the site data for the printer's address.
+
+If you deleted the folder, copy it to the printer again first.
 
 ## License
 
